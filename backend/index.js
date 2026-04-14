@@ -14,6 +14,7 @@ const cors = require("cors");
 // =========================
 const connectDB = require("./config/mongodb");
 const mqttClient = require("./config/mqtt"); // MQTT connects automatically
+const startIotController = require("./controllers/mqttIotController");
 
 // =========================
 // App Initialization
@@ -23,10 +24,10 @@ const app = express();
 // =========================
 // GLOBAL DEBUG LOGGER
 // =========================
-app.use((req, res, next) => {
-  console.log(`➡️ ${req.method} ${req.url}`);
-  next();
-});
+// app.use((req, res, next) => {
+//   console.log(`➡️ ${req.method} ${req.url}`);
+//   next();
+// });
 
 // =========================
 // Middleware
@@ -45,6 +46,7 @@ connectDB();
 // =========================
 mqttClient.on("connect", () => {
   console.log("📡 MQTT Ready for publishing...");
+  startIotController();
 });
 
 // =========================
@@ -60,8 +62,8 @@ try {
   console.log("🔹 Loading API Key Routes...");
   app.use("/api/apikeys", require("./routes/apiKeyRoutes"));
 
-  console.log("🔹 Loading IoT Routes...");
-  app.use("/api/iot", require("./routes/iotRoutes"));
+  // console.log("🔹 Loading IoT Routes...");
+  // app.use("/api/iot", require("./routes/iotRoutes"));
 
 } catch (err) {
   console.error("❌ Error loading routes:", err);

@@ -126,17 +126,24 @@ exports.turnOnMotor = async (req, res) => {
 
     // MQTT Publish
     const topic = `${crop._id}/motor/control`;
+const message = JSON.stringify({ irrigation: true });
 
-    mqttClient.publish(
-      topic,
-      JSON.stringify({ irrigation: true }),
-      { qos: 1 },
-      (err) => {
-        if (err) {
-          console.error("MQTT Publish Error:", err);
-        }
-      }
-    );
+console.log("📤 Publishing MQTT...");
+console.log("👉 Topic:", topic);
+console.log("👉 Message:", message);
+
+mqttClient.publish(
+  topic,
+  message,
+  { qos: 1, retain: true }, // retain added for reliability
+  (err) => {
+    if (err) {
+      console.error("❌ MQTT Publish Error:", err);
+    } else {
+      console.log("✅ MQTT Publish Success");
+    }
+  }
+);
 
     res.json({
       message: "Motor turned ON",
@@ -314,6 +321,7 @@ exports.manualOn = async (req, res) => {
         JSON.stringify({ irrigation: true }),
         { qos: 1 }
       );
+      console.log("Publishing to:", topic);
     }
 
     res.json({
