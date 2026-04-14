@@ -1,7 +1,7 @@
 const axios = require("axios");
 const Crop = require("../models/Crop");
 const Prediction = require("../models/Prediction");
-
+const mqttClient = require("../config/mqtt");
 exports.iotPredict = async (req, res) => {
   try {
     const { cropId, SoilMoisture, temperature, Humidity } = req.body;
@@ -58,11 +58,17 @@ exports.iotPredict = async (req, res) => {
       irrigation: mlIrrigation,
       probability
     });
-
+    mqttClient.publish(`${crop._id}/motor/control`, JSON.stringify({ irrigation: finalIrrigation }),{ qos: 1 },
+      (err) => {
+        if (err) {
+          console.error("MQTT Publish Error:", err);
+        }
+      });
     // 6️⃣ Return response
     return res.json({
       irrigation: finalIrrigation
     });
+
 
   } catch (err) {
     return res.status(500).json({ message: err.message });
